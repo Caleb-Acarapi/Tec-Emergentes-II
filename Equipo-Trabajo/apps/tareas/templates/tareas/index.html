@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6 my-6">
+
+    <!-- List Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <h1 class="text-3xl font-bold tracking-tight text-white font-semibold">Listado de Tareas</h1>
+                <span class="bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-2.5 py-1 rounded-full border border-indigo-500/20">
+                    {{ tareas|length }} en total
+                </span>
+            </div>
+            <p class="text-sm text-slate-400 mt-1">Administra y realiza el seguimiento de las actividades pendientes en tu equipo.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('bp_tarea.create') }}" 
+                class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg shadow-indigo-600/10 hover:shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nueva Tarea
+            </a>
+        </div>
+    </div>
+
+    <!-- Table Container Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        {% if tareas %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-950/60 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                        <th class="py-4 px-6">ID</th>
+                        <th class="py-4 px-6">Descripción</th>
+                        <th class="py-4 px-6">Estado</th>
+                        <th class="py-4 px-6 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50 text-sm text-slate-300">
+                    {% for item in tareas %}
+                    <tr class="hover:bg-slate-850/40 transition-colors duration-150 group">
+                        <td class="py-4 px-6 font-mono text-xs text-slate-500">
+                            #{{ item.id }}
+                        </td>
+                        <td class="py-4 px-6 font-medium text-slate-100">
+                            {{ item.descripcion }}
+                        </td>
+                        <td class="py-4 px-6">
+                            {% if item.completada %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-450"></span>
+                                Completada
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-450"></span>
+                                Pendiente
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <div class="inline-flex items-center gap-3">
+                                <!-- Edit Button -->
+                                <a href="{{ url_for('bp_tarea.edit', id=item.id) }}" 
+                                    class="p-2 text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 rounded-lg transition-all duration-150"
+                                    title="Editar tarea">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </a>
+                                <!-- Delete Form/Button -->
+                                <form action="{{ url_for('bp_tarea.delete', id=item.id) }}" method="POST" 
+                                    onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta tarea? Esta acción no se puede deshacer.');"
+                                    class="inline">
+                                    <button type="submit" 
+                                        class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 rounded-lg transition-all duration-150"
+                                        title="Eliminar tarea">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16 px-6">
+            <div class="w-16 h-16 bg-slate-950 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-200">No hay tareas pendientes</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Tu lista está limpia. Comienza agregando una nueva tarea para organizar tu trabajo.</p>
+            <div class="mt-6">
+                <a href="{{ url_for('bp_tarea.create') }}" 
+                    class="inline-flex items-center gap-2 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 text-sm font-medium px-4 py-2.5 rounded-xl border border-indigo-500/20 transition-all">
+                    Crear la primera tarea
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
