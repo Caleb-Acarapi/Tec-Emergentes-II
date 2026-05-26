@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6 my-6">
+
+    <!-- List Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <h1 class="text-3xl font-bold tracking-tight text-white">Miembros del Equipo</h1>
+                <span class="bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-2.5 py-1 rounded-full border border-indigo-500/20">
+                    {{ miembros|length }} en total
+                </span>
+            </div>
+            <p class="text-sm text-slate-400 mt-1">Administra y visualiza las personas que forman parte del equipo de trabajo.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('bp_miembro.create') }}" 
+                class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg shadow-indigo-600/10 hover:shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nuevo Miembro
+            </a>
+        </div>
+    </div>
+
+    <!-- Table Container Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        {% if miembros %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-950/60 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                        <th class="py-4 px-6">ID</th>
+                        <th class="py-4 px-6">Nombre</th>
+                        <th class="py-4 px-6">Correo Electrónico</th>
+                        <th class="py-4 px-6 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50 text-sm text-slate-300">
+                    {% for miembro in miembros %}
+                    <tr class="hover:bg-slate-850/40 transition-colors duration-150 group">
+                        <td class="py-4 px-6 font-mono text-xs text-slate-500">
+                            #{{ miembro.id }}
+                        </td>
+                        <td class="py-4 px-6 font-medium text-slate-100">
+                            {{ miembro.nombre }}
+                        </td>
+                        <td class="py-4 px-6">
+                            {{ miembro.email }}
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <div class="inline-flex items-center gap-3">
+                                <!-- Edit Button -->
+                                <a href="{{ url_for('bp_miembro.edit', id=miembro.id) }}" 
+                                    class="p-2 text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 rounded-lg transition-all duration-150"
+                                    title="Editar miembro">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </a>
+                                <!-- Delete Form/Button -->
+                                <form action="{{ url_for('bp_miembro.delete', id=miembro.id) }}" method="POST" 
+                                    onsubmit="return confirm('¿Estás seguro de que deseas eliminar a {{ miembro.nombre }}? Esta acción no se puede deshacer.');"
+                                    class="inline">
+                                    <button type="submit" 
+                                        class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-400/10 rounded-lg transition-all duration-150"
+                                        title="Eliminar miembro">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16 px-6">
+            <div class="w-16 h-16 bg-slate-950 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-200">No hay miembros registrados</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Comienza agregando un nuevo miembro al equipo utilizando el botón superior.</p>
+            <div class="mt-6">
+                <a href="{{ url_for('bp_miembro.create') }}" 
+                    class="inline-flex items-center gap-2 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 text-sm font-medium px-4 py-2.5 rounded-xl border border-indigo-500/20 transition-all">
+                    Registrar el primero
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
